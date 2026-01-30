@@ -1,4 +1,5 @@
 import React from 'react';
+import { Droppable } from '@hello-pangea/dnd';
 import type { Todo } from '../types/todo';
 import { TodoItem } from './TodoItem';
 
@@ -20,16 +21,26 @@ export const TodoList: React.FC<TodoListProps> = ({ todos, onToggle, onDelete, o
   }
 
   return (
-    <div className="space-y-3">
-      {todos.map((todo) => (
-        <TodoItem
-          key={todo.id}
-          todo={todo}
-          onToggle={onToggle}
-          onDelete={onDelete}
-          onUpdate={onUpdate}
-        />
-      ))}
-    </div>
+    <Droppable droppableId="todo-list">
+      {(provided) => (
+        <div
+          {...provided.droppableProps}
+          ref={provided.innerRef}
+          className="space-y-3"
+        >
+          {todos.map((todo, index) => (
+            <TodoItem
+              key={todo.id}
+              todo={todo}
+              index={index}
+              onToggle={onToggle}
+              onDelete={onDelete}
+              onUpdate={onUpdate}
+            />
+          ))}
+          {provided.placeholder}
+        </div>
+      )}
+    </Droppable>
   );
 };

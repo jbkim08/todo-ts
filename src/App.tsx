@@ -1,4 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
+import { DragDropContext } from '@hello-pangea/dnd';
+import type { DropResult } from '@hello-pangea/dnd';
 import type { Todo, Priority, FilterStatus } from './types/todo';
 import { TodoInput } from './components/TodoInput';
 import { TodoList } from './components/TodoList';
@@ -41,6 +43,23 @@ function App() {
     setTodos((prev) =>
       prev.map((todo) => (todo.id === id ? { ...todo, text } : todo))
     );
+  };
+
+  const handleDragEnd = (result: DropResult) => {
+    if (!result.destination) return;
+
+    // Mapping filtered indexes back to main todos array
+    const newTodos = [...todos];
+    const movedItemId = filteredTodos[result.source.index].id;
+    const targetItemId = filteredTodos[result.destination.index].id;
+    
+    const sourceIndex = newTodos.findIndex(t => t.id === movedItemId);
+    const destinationIndex = newTodos.findIndex(t => t.id === targetItemId);
+
+    const [reorderedItem] = newTodos.splice(sourceIndex, 1);
+    newTodos.splice(destinationIndex, 0, reorderedItem);
+
+    setTodos(newTodos);
   };
 
   const filteredTodos = useMemo(() => {
@@ -99,12 +118,14 @@ function App() {
           </div>
 
           <div className="p-6 bg-white min-h-[300px]">
-            <TodoList
-              todos={filteredTodos}
-              onToggle={handleToggleTodo}
-              onDelete={handleDeleteTodo}
-              onUpdate={handleUpdateTodo}
-            />
+            <DragDropContext onDragEnd={handleDragEnd}>
+              <TodoList
+                todos={filteredTodos}
+                onToggle={handleToggleTodo}
+                onDelete={handleDeleteTodo}
+                onUpdate={handleUpdateTodo}
+              />
+            </DragDropContext>
           </div>
         </div>
         
